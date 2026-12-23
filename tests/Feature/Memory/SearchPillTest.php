@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 /**
  * Owner, 2026-12-15: every search box looks like InfoDot's header search. Memory does not carry dot-ui, so the layout
- * holds a copy of dot-ui 0.7.0's pill (.dot-search-pill); every search input in a view must use it.
+ * holds a copy of dot-ui 0.7.1's pill (.dot-search-pill); every search input in a view must use it.
  */
 class SearchPillTest extends TestCase
 {
@@ -23,6 +23,8 @@ class SearchPillTest extends TestCase
 
         $this->assertMatchesRegularExpression('/\.dot-input\.dot-search-pill \{[^}]*height:44px;[^}]*border-radius:999px;[^}]*background:#f6f4ee;[^}]*color:#1b2124;/', $layout);
         $this->assertMatchesRegularExpression('/\.dot-input\.dot-search-pill:focus[^{]*\{[^}]*outline:2px solid #f0bc2e;/', $layout);
+        // dot-ui 0.7.1: the 1px edge is ink at 55%, so the outline reaches 3:1 on a light page.
+        $this->assertStringContainsString('0 0 0 1px rgba(27,33,36,0.55)', $layout);
     }
 
     public function test_the_knowledge_search_is_the_pill_and_still_searches(): void

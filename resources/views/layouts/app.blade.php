@@ -649,9 +649,9 @@
         .dot-input::placeholder { color:var(--text-faint); }
         select.dot-select option, select.dot-input option { background:var(--panel); color:var(--text); }
         /* The Dot search pill (owner, 2026-12-15: every search box looks like InfoDot's header search). Memory does not
-           carry the shared dot-ui package, so this is a copy of dot-ui 0.7.0's .dsr-filter, with the same values in day and
+           carry the shared dot-ui package, so this is a copy of dot-ui 0.7.1's .dsr-filter (its 1px edge is ink at 55%, 3:1 on a light page), with the same values in day and
            night: cream fill, dark ink, the gold focus ring, 44px and fully round. Only the typeface is Memory's own. */
-        .dot-input.dot-search-pill { height:44px; min-height:44px; padding:0 22px; border:0; border-radius:999px; background:#f6f4ee; color:#1b2124; caret-color:#1b2124; font-size:0.9375rem; line-height:1.5; text-overflow:ellipsis; -webkit-appearance:textfield; appearance:textfield; box-shadow:0 10px 28px -14px rgba(0,0,0,0.55), 0 0 0 1px rgba(27,33,36,0.16); transition:box-shadow .12s cubic-bezier(0.22,1,0.36,1); }
+        .dot-input.dot-search-pill { height:44px; min-height:44px; padding:0 22px; border:0; border-radius:999px; background:#f6f4ee; color:#1b2124; caret-color:#1b2124; font-size:0.9375rem; line-height:1.5; text-overflow:ellipsis; -webkit-appearance:textfield; appearance:textfield; box-shadow:0 10px 28px -14px rgba(0,0,0,0.55), 0 0 0 1px rgba(27,33,36,0.55); transition:box-shadow .12s cubic-bezier(0.22,1,0.36,1); }
         .dot-input.dot-search-pill::placeholder { color:#5b666b; opacity:1; }
         .dot-input.dot-search-pill:hover { border:0; }
         .dot-input.dot-search-pill:focus, .dot-input.dot-search-pill:focus-visible { background:#fff; color:#1b2124; border:0; outline:2px solid #f0bc2e; outline-offset:0; }

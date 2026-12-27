@@ -52,8 +52,9 @@ class ParticipationSignatureTest extends TestCase
     {
         $this->useSecret();
 
+        // The limit is 300 seconds. 301 ahead becomes 300, and valid, when the clock ticks before the check.
         $this->signed($method, $uri, $payload, timestamp: now()->subSeconds(301)->timestamp)->assertStatus(401);
-        $this->signed($method, $uri, $payload, timestamp: now()->addSeconds(301)->timestamp)->assertStatus(401);
+        $this->signed($method, $uri, $payload, timestamp: now()->addSeconds(310)->timestamp)->assertStatus(401);
     }
 
     #[DataProvider('endpoints')]

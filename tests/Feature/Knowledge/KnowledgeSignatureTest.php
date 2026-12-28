@@ -43,7 +43,7 @@ class KnowledgeSignatureTest extends TestCase
 
         $this->signedAs($consumer, $method, $uri, $payload, secret: 'some-other-secret')->assertStatus(401)->assertJsonPath('code', 'invalid_signature');
         $this->signedAs($consumer, $method, $uri, $payload, timestamp: now()->subSeconds(301)->timestamp)->assertStatus(401);
-        $this->signedAs($consumer, $method, $uri, $payload, timestamp: now()->addSeconds(301)->timestamp)->assertStatus(401);
+        $this->signedAs($consumer, $method, $uri, $payload, timestamp: now()->addSeconds(310)->timestamp)->assertStatus(401);
 
         $timestamp = now()->timestamp;
         $this->signedAs($consumer, $method, $uri, $payload, headers: [

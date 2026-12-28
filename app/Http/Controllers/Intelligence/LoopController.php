@@ -120,7 +120,7 @@ class LoopController extends Controller
             'subject_type' => 'required|string|max:255',
             'subject_id' => 'required|string|max:255',
             'subject_label' => 'nullable|string|max:255',
-            'team_id' => 'nullable|integer',
+            'team_id' => 'nullable|integer|min:0',
             'user_id' => 'nullable|integer',
             'occurred_at' => 'required|date',
             'detail' => 'nullable|array',

@@ -96,7 +96,7 @@ jobs:
             $PHP artisan up || true
             exit 1
           fi
-          echo "== pre-migration backup: $(ls -1t storage/backups/memory-*.sqlite 2>/dev/null | head -1 | xargs -r basename || echo 'none (database is not SQLite)')"
+          echo "== pre-migration backup: $(ls -1t storage/backups/memory-*.sqlite storage/backups/memory-*.sql.gz 2>/dev/null | head -1 | xargs -r basename || true)"
 
           # The commit this run was started on, and only if it is on main: not whatever origin/main has become since.
           git cat-file -e "$DEPLOY_SHA^{commit}" || { echo "::error::$DEPLOY_SHA was not fetched from origin."; $PHP artisan up || true; exit 1; }

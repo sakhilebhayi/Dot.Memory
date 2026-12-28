@@ -23,6 +23,8 @@ return new class extends Migration
 
         if (! Schema::hasTable('record_revisions')) {
             Schema::create('record_revisions', function (Blueprint $table) {
+                // Ids and names from other platforms are compared letter for letter, as on SQLite. MariaDB would take "A", "a" and "á" for the same.
+                $table->collation('utf8mb4_bin');
                 $table->id();
                 $table->string('record_type', 32);
                 $table->string('record_key');

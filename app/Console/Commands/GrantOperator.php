@@ -15,7 +15,8 @@ class GrantOperator extends Command
     public function handle(): int
     {
         $email = mb_strtolower(trim((string) $this->argument('email')));
-        $user = User::query()->whereRaw('lower(email) = ?', [$email])->first();
+        $user = User::query()->whereRaw('lower(email) = ?', [$email])->get()
+            ->first(fn (User $user): bool => mb_strtolower($user->email) === $email);
 
         if ($user === null) {
             $this->error('No account has that email address.');

@@ -18,6 +18,8 @@ return new class extends Migration
         }
 
         Schema::create('knowledge_outcomes', function (Blueprint $table) {
+            // Ids and names from other platforms are compared letter for letter, as on SQLite. MariaDB would take "A", "a" and "á" for the same.
+            $table->collation('utf8mb4_bin');
             $table->id();
             $table->string('decision_event_id')->index();
             $table->string('contribution_ref');

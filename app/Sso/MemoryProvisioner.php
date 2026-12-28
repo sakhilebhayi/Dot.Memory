@@ -31,7 +31,9 @@ class MemoryProvisioner implements UserProvisioner
             return null;
         }
 
-        return User::query()->whereRaw('lower(email) = ?', [$email])->first();
+        // Compared again here: MariaDB takes "jose@" and "josé@" for the same address, and they are two people.
+        return User::query()->whereRaw('lower(email) = ?', [$email])->get()
+            ->first(fn (User $user): bool => mb_strtolower($user->email) === $email);
     }
 
     public function uuidOf(Authenticatable $user): ?string

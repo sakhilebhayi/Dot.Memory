@@ -6,6 +6,7 @@ use App\Models\RetrievalClass;
 use App\Models\RetrievalObservation;
 use App\Models\RetrievalSlaEscalation;
 use App\Services\RetrievalSlaEvaluator;
+use App\Support\TakeTurns;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -100,9 +101,9 @@ class SlaDashboard extends Component
             'observationWindowEnd' => ['required', 'date', 'after_or_equal:observationWindowStart'],
             'observationRequestCount' => ['required', 'integer', 'min:0'],
             'observationFailureCount' => ['required', 'integer', 'min:0'],
-            'observationP50' => ['nullable', 'integer', 'min:0'],
-            'observationP95' => ['required', 'integer', 'min:0'],
-            'observationP99' => ['nullable', 'integer', 'min:0'],
+            'observationP50' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
+            'observationP95' => ['required', 'integer', 'min:0', 'max:4294967295'],
+            'observationP99' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
         ]);
 
         $metrics = [
@@ -156,12 +157,19 @@ class SlaDashboard extends Component
 
         $escalation = RetrievalSlaEscalation::findOrFail($this->acknowledgingEscalationId);
 
-        $escalation->update([
-            'status' => 'acknowledged',
-            'acknowledged_by' => auth()->id(),
-            'resolution_detail' => $this->resolutionDetail,
-            'acknowledged_at' => now(),
-        ]);
+        // Two people can answer at the same moment. The first answer stays.
+        TakeTurns::on($escalation, function () use ($escalation): void {
+            if ($escalation->refresh()->status !== 'open') {
+                return;
+            }
+
+            $escalation->update([
+                'status' => 'acknowledged',
+                'acknowledged_by' => auth()->id(),
+                'resolution_detail' => $this->resolutionDetail,
+                'acknowledged_at' => now(),
+            ]);
+        }, $escalation);
 
         $this->acknowledgingEscalationId = null;
         $this->resolutionDetail = '';

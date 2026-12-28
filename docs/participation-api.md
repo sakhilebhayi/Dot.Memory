@@ -22,6 +22,9 @@ loop API, which cannot read or write person data (see "The generic API and perso
 SQLite note: the purge paths enable `PRAGMA secure_delete`, so deleted bytes are zero-filled in the database file
 rather than left in free pages.
 
+MariaDB note (not in use on the live site yet): deleted rows are gone for every reader at once, but the server has no such
+switch for one connection. Old bytes stay in its files until the space is used again.
+
 **Residual copies the application cannot reach:** the nightly `memory:backup-database` keeps 14 dated copies in
 `storage/backups`, and any off-host copy of those. A purged row can therefore survive in an older backup for up to 14
 days (longer if backups are copied elsewhere). This is a deploy/ops decision; see "Owner steps" in the pull request.

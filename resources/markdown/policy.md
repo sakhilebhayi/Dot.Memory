@@ -1,17 +1,17 @@
-_Last updated: 22 October 2026_
+_Last updated: 29 December 2026_
 
-This Privacy Policy explains how **BluePin Inc** ("BluePin", "we", "us", "our"), the company responsible for Dot.Memory, collects, uses, stores, and shares personal information when you use Dot.Memory and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
+This Privacy Policy explains how **BluePin Media, trading as BluPin Inc** ("BluPin", "we", "us", "our"), the company responsible for Dot.Memory, collects, uses, stores, and shares personal information when you use Dot.Memory and the wider Dot Ecosystem it connects to. It is written to align with South Africa's **Protection of Personal Information Act 4 of 2013 ("POPIA")**.
 
 Dot.Memory is infrastructure, not a typical application — it's the persistence substrate the rest of the Dot Ecosystem stores knowledge in. That shapes this Policy differently from most of our other platforms.
 
 ## 1. Who we are
 
-BluePin Inc is the responsible party for the personal information described in this Policy. Our Information Officer can be reached at privacy@infodot.co.za for any question, request, or concern about your personal information.
+BluePin Media is the responsible party for the personal information described in this Policy. Our Information Officer can be reached at privacy@infodot.co.za for any question, request, or concern about your personal information.
 
 ## 2. Three kinds of personal information Dot.Memory handles
 
-- **Your account information**, if you sign in to Dot.Memory to monitor storage tiers, indexes, or durability — here, BluePin is the **responsible party**, and this Policy governs how we handle it.
-- **Content stored by other Dot Ecosystem platforms.** Dot.Memory's core design principle is "store without reading": it holds the knowledge-graph data, vector indexes, and audit trails that other platforms write to it, but it doesn't model or read the content of what's stored — that content belongs to, and is the responsibility of, whichever platform published it. If your personal information appears in something stored on Dot.Memory, the platform that put it there is the responsible party for it, and BluePin acts only as an **operator**, storing it on that platform's instructions. If you have a question about specific content, contact the platform that generated it, not Dot.Memory directly.
+- **Your account information**, if you sign in to Dot.Memory to monitor storage tiers, indexes, or durability — here, BluPin is the **responsible party**, and this Policy governs how we handle it.
+- **Content stored by other Dot Ecosystem platforms.** Dot.Memory's core design principle is "store without reading": it holds the knowledge-graph data, vector indexes, and audit trails that other platforms write to it, but it doesn't model or read the content of what's stored — that content belongs to, and is the responsibility of, whichever platform published it. If your personal information appears in something stored on Dot.Memory, the platform that put it there is the responsible party for it, and BluPin acts only as an **operator**, storing it on that platform's instructions. If you have a question about specific content, contact the platform that generated it, not Dot.Memory directly.
 - **Participation records, only if you opted in.** If you choose to take part in community rewards on InfoDot, Dot.Memory can hold which topics you have contributed to and how many times. This exists only with your explicit opt-in and is described in §4a. If you have not opted in, Dot.Memory holds none of it.
 
 ## 3. What we collect (account holders)

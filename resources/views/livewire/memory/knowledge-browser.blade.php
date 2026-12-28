@@ -19,7 +19,7 @@
                 <label class="sr-only" for="knowledge-search">Search what we&rsquo;ve learned</label>
                 <input
                     id="knowledge-search"
-                    class="dot-input"
+                    class="dot-input dot-search-pill"
                     type="search"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Search what we&rsquo;ve learned &mdash; try &ldquo;production data&rdquo;"

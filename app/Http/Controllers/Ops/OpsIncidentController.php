@@ -101,11 +101,15 @@ class OpsIncidentController extends Controller
 
         // The status and its resolved date move together (EA-10): resolving stamps the date, reopening clears it, and an explicit
         // date from the caller wins.
-        if (array_key_exists('status', $validated) && ! array_key_exists('resolved_at', $validated)) {
-            $validated['resolved_at'] = $validated['status'] === 'resolved' ? ($incident->resolved_at ?? now()) : null;
-        }
+        $changes = function () use ($incident, $validated): array {
+            if (array_key_exists('status', $validated) && ! array_key_exists('resolved_at', $validated)) {
+                $validated['resolved_at'] = $validated['status'] === 'resolved' ? ($incident->resolved_at ?? now()) : null;
+            }
 
-        return response()->json(['data' => $this->revisions->update($incident, $incidentUid, $validated, ApiWriter::of($request))]);
+            return $validated;
+        };
+
+        return response()->json(['data' => $this->revisions->update($incident, $incidentUid, $changes, ApiWriter::of($request))]);
     }
 
     /**
@@ -116,11 +120,15 @@ class OpsIncidentController extends Controller
      */
     private function upsertExisting(OpsIncident $existing, array $validated, string $writer): JsonResponse
     {
-        if ($existing->status === 'resolved' && ($validated['status'] ?? 'resolved') !== 'resolved') {
-            unset($validated['status'], $validated['resolved_at']);
-        }
+        $changes = function () use ($existing, $validated): array {
+            if ($existing->status === 'resolved' && ($validated['status'] ?? 'resolved') !== 'resolved') {
+                unset($validated['status'], $validated['resolved_at']);
+            }
 
-        return response()->json(['data' => $this->revisions->update($existing, $existing->incident_uid, $validated, $writer)], 200);
+            return $validated;
+        };
+
+        return response()->json(['data' => $this->revisions->update($existing, $existing->incident_uid, $changes, $writer)], 200);
     }
 
     /**

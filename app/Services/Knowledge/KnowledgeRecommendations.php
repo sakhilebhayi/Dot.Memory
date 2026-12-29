@@ -5,12 +5,12 @@ namespace App\Services\Knowledge;
 use App\Models\KnowledgeOutcome;
 use App\Models\LoopRecord;
 use App\Services\Memory\LoopRecordAccess;
+use App\Support\TakeTurns;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Knowledge recommendations (R-9 sections 5 and 6): the decisions Dot.Brain recorded about InfoDot
@@ -114,7 +114,7 @@ class KnowledgeRecommendations
      */
     public function recordOutcome(string $decisionEventId, string $outcome, string $actorRef): array
     {
-        return DB::transaction(function () use ($decisionEventId, $outcome, $actorRef): array {
+        return TakeTurns::again(function () use ($decisionEventId, $outcome, $actorRef): array {
             $decision = $this->decisions()->where('event_id', $decisionEventId)->lockForUpdate()->first();
 
             if ($decision === null || $this->verdictOf($decision) === null) {

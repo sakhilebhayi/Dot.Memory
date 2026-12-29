@@ -64,8 +64,8 @@ return new class extends Migration
         Schema::create('retrieval_observations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('retrieval_class_id')->constrained('retrieval_classes')->cascadeOnDelete();
-            $table->timestamp('window_start');
-            $table->timestamp('window_end');
+            $table->dateTime('window_start');
+            $table->dateTime('window_end');
             $table->unsignedBigInteger('request_count')->default(0);
             $table->unsignedBigInteger('failure_count')->default(0);
             $table->unsignedInteger('p50_latency_ms')->nullable();

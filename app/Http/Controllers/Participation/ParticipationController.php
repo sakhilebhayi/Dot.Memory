@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Participation;
 use App\Http\Controllers\Controller;
 use App\Models\LoopRecord;
 use App\Services\Participation\ParticipationStore;
+use App\Support\TakeTurns;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -105,7 +105,7 @@ class ParticipationController extends Controller
 
         for ($attempt = 1; ; $attempt++) {
             try {
-                $outcome = DB::transaction(fn () => $this->recordAll($clean));
+                $outcome = TakeTurns::again(fn () => $this->recordAll($clean));
             } catch (UniqueConstraintViolationException $e) {
                 // A concurrent replay won the insert; the next attempt finds the existing row and returns it.
                 if ($attempt >= 2) {
@@ -216,7 +216,8 @@ class ParticipationController extends Controller
     private function recordAll(array $events): JsonResponse|array
     {
         // Consent first, under a row lock, so a revoke racing this request cannot leave rows behind.
-        foreach (array_unique(array_column($events, 'user_uuid')) as $uuid) {
+        // Always in the same order, so that two requests about the same people do not wait for each other.
+        foreach (collect($events)->pluck('user_uuid')->unique()->sort() as $uuid) {
             if (! $this->store->hasConsent($uuid, lock: true)) {
                 return $this->consentRequired();
             }

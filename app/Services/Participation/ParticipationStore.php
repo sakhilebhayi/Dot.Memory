@@ -4,7 +4,10 @@ namespace App\Services\Participation;
 
 use App\Models\LoopRecord;
 use App\Models\ParticipationConsent;
+use App\Support\TakeTurns;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -74,7 +77,18 @@ class ParticipationStore
     {
         $this->secureDelete();
 
-        return DB::transaction(function () use ($userUuid, $granted): array {
+        try {
+            return $this->decide($userUuid, $granted);
+        } catch (UniqueConstraintViolationException) {
+            // The person's first decision arrived twice at the same moment. The other one is saved now, so this one changes it.
+            return $this->decide($userUuid, $granted);
+        }
+    }
+
+    /** @return array{consent: ParticipationConsent, purged: int} */
+    private function decide(string $userUuid, bool $granted): array
+    {
+        return TakeTurns::again(function () use ($userUuid, $granted): array {
             $consent = ParticipationConsent::query()->where('user_uuid', $userUuid)->lockForUpdate()->first()
                 ?? new ParticipationConsent(['user_uuid' => $userUuid, 'source' => 'infodot']);
 
@@ -108,7 +122,10 @@ class ParticipationStore
     {
         $this->secureDelete();
 
-        return DB::transaction(function () use ($userUuid): array {
+        return TakeTurns::again(function () use ($userUuid): array {
+            // The consent is held first, as when an event is written: an event on its way is saved before this, and deleted here too.
+            $this->hasConsent($userUuid, lock: true);
+
             $records = $this->deleteAllFor($userUuid);
             $consent = ParticipationConsent::query()->where('user_uuid', $userUuid)->delete() > 0;
 
@@ -159,12 +176,17 @@ class ParticipationStore
         $days = $retentionDays ?? (int) config('participation.retention_days');
         $cutoff = now()->subDays($days);
 
-        return DB::transaction(function () use ($cutoff): array {
+        return TakeTurns::again(function () use ($cutoff): array {
             $expired = $this->rows()->where('occurred_at', '<', $cutoff)->delete();
 
-            $unconsented = $this->rows()
-                ->whereNotIn('subject_id', ParticipationConsent::query()->where('granted', true)->select('user_uuid'))
-                ->delete();
+            // The rows first, then the consents: a row is only written after its consent was saved, so somebody who says yes and is
+            // written down while this runs is never taken for somebody without consent.
+            $unconsented = 0;
+            $this->rows()->select(['id', 'subject_id'])->chunkById(500, function (Collection $rows) use (&$unconsented): void {
+                $agreed = ParticipationConsent::query()->where('granted', true)->whereIn('user_uuid', $rows->pluck('subject_id')->unique())->pluck('user_uuid');
+                $gone = $rows->whereNotIn('subject_id', $agreed)->modelKeys();
+                $unconsented += $gone === [] ? 0 : (int) LoopRecord::query()->whereKey($gone)->delete();
+            });
 
             // A revoked record only restates the default (no consent), so it need not outlive the window.
             $consents = ParticipationConsent::query()
@@ -186,7 +208,8 @@ class ParticipationStore
 
     /**
      * On SQLite a plain DELETE leaves the old bytes in free pages; secure_delete zero-fills them so a
-     * purge really removes the data from the file. Other drivers have no equivalent switch.
+     * purge really removes the data from the file. MariaDB has no such switch for one connection: the rows are gone for every reader
+     * at once, but old bytes stay in the file until the space is used again (docs/participation-api.md).
      */
     private function secureDelete(): void
     {

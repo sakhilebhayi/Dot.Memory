@@ -19,6 +19,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('loop_records', function (Blueprint $table) {
+            // Ids and names from other platforms are compared letter for letter, as on SQLite. MariaDB would take "A", "a" and "á" for the same.
+            $table->collation('utf8mb4_bin');
             $table->id();
             $table->string('loop_id')->index();
             $table->string('event_id')->unique();
@@ -37,8 +39,8 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id')->nullable();
 
             // Decision facets (null unless stage = decision).
-            $table->decimal('confidence', 4, 3)->nullable();
-            $table->decimal('risk', 4, 3)->nullable();
+            $table->double('confidence')->nullable();
+            $table->double('risk')->nullable();
             $table->string('autonomy_level')->nullable();
             $table->boolean('requires_approval')->nullable();
 
@@ -56,7 +58,7 @@ return new class extends Migration
 
             $table->text('detail')->nullable(); // encrypted:array
 
-            $table->timestamp('occurred_at');
+            $table->dateTime('occurred_at');
             $table->timestamps();
 
             $table->index(['subject_type', 'subject_id']);

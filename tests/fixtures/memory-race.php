@@ -24,7 +24,11 @@ use Symfony\Component\Process\Process;
 
 require __DIR__.'/../../vendor/autoload.php';
 (require __DIR__.'/../../bootstrap/app.php')->make(Kernel::class)->bootstrap();
-restore_exception_handler(); // so that a fault ends the script with an error, not with success
+// Laravel shows an error it was not expecting and then ends with success: here that has to count as a failure.
+set_exception_handler(function (Throwable $e): void {
+    fwrite(STDERR, 'FAIL '.$e::class.': '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine()."\n");
+    exit(1);
+});
 app()->isProduction() && exit('never in production');
 
 $json = fn (string $method, string $path, array $body, ?string $token = null): Request => Request::create($path, $method, server: array_filter([
@@ -95,7 +99,7 @@ $say = function (string $what, int $round, bool $ok, array $said, string $found,
     $bad += $ok ? 0 : 1;
     echo $ok ? 'ok   ' : 'FAIL ', "round {$round}, {$what}: {$found}; ", json_encode($said), "\n";
 };
-$service = User::factory()->create();
+$service = User::factory()->create(['email' => 'race-'.str()->uuid().'@example.test']);
 $token = fn (string $name): string => $service->createToken($name, ['*'])->plainTextToken;
 $rows = fn (string $who): int => DB::table('loop_records')->where('subject_id', $who)->count();
 $agreed = function (): string {

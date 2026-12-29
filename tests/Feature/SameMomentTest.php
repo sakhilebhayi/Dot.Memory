@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Livewire\Memory\SlaDashboard;
+use App\Models\LoopRecord;
 use App\Models\OpsIncident;
+use App\Models\ParticipationConsent;
 use App\Models\RetrievalClass;
 use App\Models\RetrievalObservation;
 use App\Models\RetrievalSlaEscalation;
 use App\Models\StorageTier;
 use App\Models\User;
 use App\Services\Api\RecordRevisions;
+use App\Services\Participation\ParticipationStore;
+use App\Sso\MemoryProvisioner;
 use App\Support\TakeTurns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -17,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use PDOException;
 use Tests\TestCase;
@@ -51,6 +56,48 @@ class SameMomentTest extends TestCase
 
         $this->assertThrows(fn () => app(RecordRevisions::class)->update($old, $old->incident_uid, ['tests_result' => 'theirs'], 'dot-mines'), HttpResponseException::class);
         $this->assertSame('mine', $incident->fresh()->tests_result);
+    }
+
+    public function test_the_same_decision_with_many_decimals_is_not_a_change(): void
+    {
+        $record = LoopRecord::factory()->decision(0.123456789, 0.2)->create();
+        app(RecordRevisions::class)->update($record->refresh(), $record->event_id, ['confidence' => 0.123456789], 'dot-brain');
+        DB::table('record_revisions')->delete(); // the first writer claimed it
+
+        app(RecordRevisions::class)->update($record->refresh(), $record->event_id, ['confidence' => 0.123456789], 'dot-brain');
+        $this->assertSame(0, DB::table('record_revisions')->count());
+        $this->assertSame(0.123456789, $record->fresh()->confidence);
+    }
+
+    public function test_names_that_differ_in_capitals_or_accents_are_different_records_and_dates_may_be_far_away(): void
+    {
+        foreach (['event-a', 'event-A', 'event-á'] as $name) {
+            LoopRecord::factory()->create(['event_id' => $name, 'occurred_at' => '2041-05-01 10:00:00']);
+        }
+
+        $this->assertSame('event-A', LoopRecord::where('event_id', 'event-A')->sole()->event_id);
+        $this->assertSame('2041-05-01', LoopRecord::where('event_id', 'event-á')->sole()->occurred_at->toDateString());
+    }
+
+    public function test_two_addresses_that_differ_by_an_accent_are_two_people(): void
+    {
+        User::factory()->create(['email' => 'josé@example.test']);
+
+        $this->assertNull(app(MemoryProvisioner::class)->findByEmail('jose@example.test'));
+        $this->assertNotNull(app(MemoryProvisioner::class)->findByEmail('José@example.test'));
+    }
+
+    public function test_the_sweep_removes_only_people_without_consent(): void
+    {
+        [$yes, $no] = [(string) Str::uuid(), (string) Str::uuid()];
+        app(ParticipationStore::class)->setConsent($yes, true);
+        foreach ([$yes, $no] as $who) {
+            LoopRecord::factory()->create(['platform' => 'infodot', 'subject_type' => 'person', 'subject_id' => $who, 'source' => 'participation:accepted', 'signature' => 'expertise:pricing']);
+        }
+
+        $this->assertSame(1, app(ParticipationStore::class)->prune()['unconsented']);
+        $this->assertSame([$yes], LoopRecord::pluck('subject_id')->all());
+        $this->assertSame(1, ParticipationConsent::count());
     }
 
     public function test_the_first_answer_to_a_breach_stays(): void

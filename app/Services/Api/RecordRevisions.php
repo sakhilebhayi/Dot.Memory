@@ -2,6 +2,8 @@
 
 namespace App\Services\Api;
 
+use App\Support\TakeTurns;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
@@ -30,13 +32,18 @@ final class RecordRevisions
     }
 
     /**
-     * @param  array<string, mixed>  $changes
+     * Two changes of one record take turns, and the second reads what the first saved: otherwise a revision would keep the wrong
+     * previous values, and two services could both claim a record that has no writer yet.
+     *
+     * @param  array<string, mixed>|Closure(): array<string, mixed>  $changes  a closure when the change depends on what the record says now
      */
-    public function update(Model $record, string $key, array $changes, string $writer): Model
+    public function update(Model $record, string $key, array|Closure $changes, string $writer): Model
     {
-        $this->assertOwnedBy($record, $writer);
+        return TakeTurns::on($record, function () use ($record, $key, $changes, $writer): Model {
+            $record->refresh();
+            $this->assertOwnedBy($record, $writer);
+            $changes = $changes instanceof Closure ? $changes() : $changes;
 
-        return DB::transaction(function () use ($record, $key, $changes, $writer): Model {
             $previous = $record->attributesToArray();
 
             $record->fill($changes);

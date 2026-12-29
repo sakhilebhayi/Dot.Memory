@@ -180,6 +180,10 @@ jobs:
           COPY="$(ls -1 storage/backups/memory-*.sql.gz)"; [ "$(stat -c %a "$COPY")" = 600 ]
           if DB_USERNAME=nobody php artisan memory:backup-database; then echo "::error::a failed copy said it succeeded"; exit 1; fi
           [ "$(ls storage/backups | wc -l)" = 1 ]
+          # The same from the settings file alone, quoted as the move writes them.
+          cp .env .env.good; { grep -v '^DB_' .env.good; printf "DB_CONNECTION='mysql'\nDB_HOST='127.0.0.1'\nDB_PORT='3306'\nDB_DATABASE='dotmemory'\nDB_USERNAME='root'\nDB_PASSWORD=''\n"; } > .env
+          sleep 1; env -u DB_CONNECTION -u DB_DATABASE -u DB_HOST -u DB_PORT -u DB_USERNAME -u DB_PASSWORD php artisan memory:backup-database --keep=30
+          [ "$(ls storage/backups/memory-*.sql.gz | wc -l)" = 2 ] && echo "COPIED FROM THE QUOTED SETTINGS"; cp .env.good .env
           sql -e "drop database dotmemory; create database dotmemory"
           if php artisan migrate:status >/dev/null 2>&1; then echo "::error::the database was not lost"; exit 1; fi
           gunzip -c "$COPY" | sql dotmemory

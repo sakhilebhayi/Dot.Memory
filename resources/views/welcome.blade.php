@@ -5,6 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Dot.Memory — The persistence substrate for the Dot Ecosystem</title>
         <meta name="description" content="Knowledge-graph storage, vector indexes for semantic retrieval, Knowledge Pack archives, and the audit trails every Dot Ecosystem platform's governance gates write to. We store content without reading it.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Dot.Memory">
+        <meta property="og:title" content="Dot.Memory: we store the memory, we don't read it">
+        <meta property="og:description" content="Storage, search and audit trails for the Dot platforms. We store content without reading it.">
+        <meta property="og:url" content="{{ url('/') }}">
+        @include('partials.share-image')
 
         <!-- Favicon -->
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
